@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" id="csrfMeta" content="{{ csrf_token }}">
+    <title id="pageTitle">لوحة تحكم ماينكرافت | Minecraft Fabric Panel v15</title>
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-surface: #111116;
+            --bg-card: #15151c;
+            --bg-elevated: #1c1c25;
+            --bg-console: #0b0c10;
+            --border-subtle: #262632;
+            --border-strong: #343446;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.13);
+            --info: #0ea5e9;
+            --info-soft: rgba(14, 165, 233, 0.13);
+            --warn: #f59e0b;
+            --warn-soft: rgba(245, 158, 11, 0.13);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --danger-soft: rgba(239, 68, 68, 0.13);
+            --purple: #8b5cf6;
+            --purple-soft: rgba(139, 92, 246, 0.14);
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 90% 0%, rgba(14, 165, 233, 0.06) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        /* Top Header */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(17, 17, 22, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+        }
+
+        .topbar-inner {
+            max-width: 1420px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.18));
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .v-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .status-pill.online {
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .status-pill.online .status-dot {
+            background: #10b981;
+            box-shadow: 0 0 9px #10b981;
+        }
+
+        .status-pill.starting {
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .status-pill.starting .status-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 9px #f59e0b;
+        }
+
+        .status-pill.offline {
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.08);
+        }
+        .status-pill.offline .status-dot {
+            background: #ef4444;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--border-strong);
+            background: #232330;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #03140d;
+            font-weight: 700;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-info {
+            background: var(--info-soft);
+            border-color: rgba(14, 165, 233, 0.35);
+            color: #38bdf8;
+        }
+        .btn-info:hover:not(:disabled) {
+            background: rgba(14, 165, 233, 0.22);
+        }
+
+        .btn-warn {
+            background: var(--warn-soft);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+        }
+        .btn-warn:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.22);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.24);
+            border-color: var(--danger);
+        }
+
+        .btn-purple {
+            background: var(--purple-soft);
+            border-color: rgba(139, 92, 246, 0.35);
+            color: #c4b5fd;
+        }
+        .btn-purple:hover:not(:disabled) {
+            background: rgba(139, 92, 246, 0.24);
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1420px;
+            margin: 0 auto;
+            padding: 18px 20px 36px;
+        }
+
+        /* Warning Banners */
+        .banners-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.83rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .banner-warn {
+            background: var(--warn-soft);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+        }
+
+        .banner-danger {
+            background: var(--danger-soft);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fecaca;
+        }
+
+        /* Navigation Tabs */
+        .tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .tab-count {
+            font-size: 0.72rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Overview Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .metric-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-sub {
+            font-size: 0.77rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sparkline-box {
+            width: 100%;
+            height: 46px;
+            margin-top: 8px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.22);
+            overflow: hidden;
+        }
+
+        .sparkline-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Tunnel Address Box */
+        .tunnel-ip-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            background: var(--bg-console);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+
+        .tunnel-ip-text {
+            flex: 1;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: #38bdf8;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .mini-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+        }
+
+        .mini-badge.online {
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.35);
+            background: var(--accent-soft);
+        }
+
+        .mini-badge.starting {
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+            background: var(--warn-soft);
+        }
+
+        .mini-badge.offline, .mini-badge.missing_binary, .mini-badge.disabled {
+            color: var(--text-secondary);
+        }
+
+        /* Power Controls Bar */
+        .power-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .power-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Overview Main Split: Console + Players */
+        .overview-split {
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 1040px) {
+            .overview-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Console Terminal */
+        .console-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .console-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .console-tools-end {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            background: var(--bg-console);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+
+        .console-output {
+            background: var(--bg-console);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            height: 440px;
+            overflow-y: auto;
+            padding: 10px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.81rem;
+            line-height: 1.55;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .log-row {
+            padding: 2px 0;
+            word-break: break-word;
+            white-space: pre-wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .log-row.hidden-filter {
+            display: none;
+        }
+
+        .log-ts {
+            color: #64748b;
+            margin-right: 7px;
+            user-select: none;
+        }
+
+        .log-src {
+            font-weight: 700;
+            margin-right: 7px;
+        }
+
+        .log-msg {
+            color: #e2e8f0;
+        }
+
+        .console-cmd-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .console-cmd-input {
+            flex: 1;
+            direction: ltr;
+            text-align: left;
+            font-family: var(--font-mono);
+        }
+
+        .quick-chips {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.74rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            direction: ltr;
+        }
+
+        .chip-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent);
+        }
+
+        /* Online Players Card */
+        .players-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 480px;
+            overflow-y: auto;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .player-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #272733;
+            flex-shrink: 0;
+            image-rendering: pixelated;
+        }
+
+        .player-name {
+            font-weight: 600;
+            font-size: 0.86rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            direction: ltr;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 14px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Mods Manager */
+        .mods-top-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease;
+            background: rgba(0, 0, 0, 0.18);
+        }
+
+        .dropzone.dragover, .dropzone:hover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.06);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            text-align: start;
+        }
+
+        .data-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .mono-cell {
+            font-family: var(--font-mono);
+            direction: ltr;
+            display: inline-block;
+        }
+
+        /* Server Properties Grid */
+        .props-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .prop-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .prop-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .prop-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .prop-key {
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            direction: ltr;
+        }
+
+        /* Toggle Switch */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 2px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #2c2c3a;
+            transition: 0.18s;
+            border-radius: 999px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.18s;
+            border-radius: 50%;
+        }
+
+        .switch input:checked + .slider {
+            background-color: var(--accent);
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(20px);
+        }
+
+        /* File Manager & Inline Editor */
+        .files-split {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .files-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-list-box {
+            max-height: 520px;
+            overflow-y: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: var(--bg-console);
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        .file-row:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .file-row.selected {
+            background: var(--accent-soft);
+            border-inline-start: 3px solid var(--accent);
+        }
+
+        .file-path {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            word-break: break-all;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .file-meta {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .code-editor {
+            width: 100%;
+            min-height: 440px;
+            background: var(--bg-console);
+            color: #e2e8f0;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+            line-height: 1.55;
+            resize: vertical;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-editor:focus {
+            border-color: var(--accent);
+        }
+
+        /* Crash Viewer */
+        .crash-viewer {
+            width: 100%;
+            min-height: 380px;
+            max-height: 520px;
+            overflow: auto;
+            background: var(--bg-console);
+            color: #fca5a5;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* Dynmap Frame */
+        .map-frame-wrap {
+            width: 100%;
+            height: 640px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-console);
+        }
+
+        .map-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            inset-inline-end: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 360px;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            font-size: 0.84rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success {
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .toast.error {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+        }
+
+        .section-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sticky Header -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>
+                        <span data-i18n="appTitle">لوحة تحكم سيرفر ماينكرافت</span>
+                        <span class="v-badge">Fabric {{ fabric_mc_version or '1.21.1' }} &bull; v15</span>
+                    </h1>
+                    <div class="brand-sub" data-i18n="appSubtitle">محرك خفيف ومحصّن مع مزامنة ذرية للتخزين الدائم</div>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="status-pill offline" id="serverStatusPill">
+                    <span class="status-dot"></span>
+                    <span id="serverStatusText" data-i18n="statusOffline">متوقف</span>
+                </div>
+
+                <button type="button" class="btn" id="langToggleBtn" aria-label="Switch Language">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span id="langToggleLabel">English</span>
+                </button>
+
+                <a href="/logout" class="btn btn-danger" id="logoutBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span data-i18n="logoutBtn">خروج</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Runtime Alerts -->
+        <div class="banners-stack" id="bannersStack">
+            {% if using_default_pass %}
+            <div class="banner banner-warn" id="defaultPassBanner">
+                <span data-i18n="defaultPassWarn">تنبيه أمني: تعمل اللوحة بكلمة المرور الافتراضية. يرجى ضبط PANEL_PASS في Secrets الخاصة بالسبيس.</span>
+            </div>
+            {% endif %}
+            <div class="banner banner-danger" id="javaMissingBanner" style="display:none;">
+                <span data-i18n="javaMissingWarn">تحذير: لم يتم العثور على حزمة Java في النظام (java binary missing). لن يعمل سيرفر ماينكرافت حتى يتم تثبيت OpenJDK 21.</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav" role="tablist" aria-label="Dashboard Sections">
+            <button type="button" class="tab-btn active" data-tab="console" role="tab" aria-selected="true">
+                <span data-i18n="tabConsole">الكونسول والنظرة العامة</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="mods" role="tab" aria-selected="false">
+                <span data-i18n="tabMods">مدير المودات</span>
+                <span class="tab-count" id="modsTabCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="config" role="tab" aria-selected="false">
+                <span data-i18n="tabConfig">إعدادات السيرفر</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="files" role="tab" aria-selected="false">
+                <span data-i18n="tabFiles">مدير الملفات والمحرر</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="backups" role="tab" aria-selected="false">
+                <span data-i18n="tabBackups">النسخ الاحتياطية</span>
+                <span class="tab-count" id="backupsTabCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="crash" role="tab" aria-selected="false">
+                <span data-i18n="tabCrash">تقارير الأعطال</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="map" role="tab" aria-selected="false">
+                <span data-i18n="tabMap">الخريطة الحية (Dynmap)</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: CONSOLE & OVERVIEW -->
+        <section class="tab-panel active" id="panel-console" role="tabpanel">
+            <!-- Power & Action Controls -->
+            <div class="card power-bar">
+                <div class="power-buttons">
+                    <button type="button" class="btn btn-primary" id="btnStart" data-action="start">
+                        <span data-i18n="btnStart">تشغيل</span>
+                    </button>
+                    <button type="button" class="btn btn-warn" id="btnRestart" data-action="restart">
+                        <span data-i18n="btnRestart">إعادة تشغيل</span>
+                    </button>
+                    <button type="button" class="btn" id="btnStop" data-action="stop">
+                        <span data-i18n="btnStop">إيقاف آمن</span>
+                    </button>
+                    <button type="button" class="btn btn-danger" id="btnKill" data-action="kill">
+                        <span data-i18n="btnKill">إيقاف إجباري</span>
+                    </button>
+                </div>
+                <div class="power-buttons">
+                    <button type="button" class="btn btn-purple" id="btnQuickBackup" data-action="backup">
+                        <span data-i18n="btnCreateBackup">نسخة احتياطية الآن</span>
+                    </button>
+                    <button type="button" class="btn btn-info" id="btnQuickSync">
+                        <span data-i18n="btnSyncStorage">مزامنة التخزين (!sync)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metrics & Tunnel Cards -->
+            <div class="stats-grid">
+                <!-- CPU Sparkline Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="cpuUsage">استهلاك المعالج (CPU)</span>
+                        <span class="metric-value" id="cpuMetricVal">0.0%</span>
+                    </div>
+                    <div class="metric-sub" data-i18n="liveHistory">سجل القراءات المباشر (كل ثانيتين)</div>
+                    <div class="sparkline-box">
+                        <svg class="sparkline-svg" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon id="cpuSparkFill" fill="rgba(14, 165, 233, 0.18)" points="0,46 200,46"></polygon>
+                            <polyline id="cpuSparkLine" fill="none" stroke="#0ea5e9" stroke-width="2" points="0,45 200,45"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- RAM Sparkline Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="ramUsage">ذاكرة الحاوية (RAM)</span>
+                        <span class="metric-value" id="ramMetricVal">0.0%</span>
+                    </div>
+                    <div class="metric-sub" id="ramDetailText">0 / 0 MB</div>
+                    <div class="sparkline-box">
+                        <svg class="sparkline-svg" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon id="ramSparkFill" fill="rgba(16, 185, 129, 0.18)" points="0,46 200,46"></polygon>
+                            <polyline id="ramSparkLine" fill="none" stroke="#10b981" stroke-width="2" points="0,45 200,45"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Playit Tunnel Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="tunnelTitle">عنوان الاتصال (Playit.gg)</span>
+                        <span class="mini-badge offline" id="playitBadge">offline</span>
+                    </div>
+                    <div class="metric-sub" data-i18n="tunnelHint">انسخ العنوان للدخول إلى السيرفر من ماينكرافت</div>
+                    <div class="tunnel-ip-row">
+                        <span class="tunnel-ip-text" id="playitIpText">Offline</span>
+                        <button type="button" class="btn btn-sm btn-info" id="copyIpBtn">
+                            <span data-i18n="copyBtn">نسخ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Console + Online Players Split -->
+            <div class="overview-split">
+                <!-- Console Terminal -->
+                <div class="card console-card">
+                    <div class="console-toolbar">
+                        <span class="card-title" data-i18n="liveConsoleTitle">سجل الكونسول المباشر</span>
+                        <div class="console-tools-end">
+                            <input
+                                type="search"
+                                id="consoleSearchInput"
+                                class="input-field"
+                                style="padding:5px 10px; font-size:0.79rem; width:180px;"
+                                placeholder="بحث في السجل..."
+                            >
+                            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; color:var(--text-secondary); cursor:pointer;">
+                                <input type="checkbox" id="autoScrollCheck" checked>
+                                <span data-i18n="autoScroll">تمرير تلقائي</span>
+                            </label>
+                            <button type="button" class="btn btn-sm" id="clearConsoleBtn">
+                                <span data-i18n="clearConsole">مسح السجل</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="console-output" id="consoleOutput" aria-live="polite"></div>
+
+                    <form class="console-cmd-form" id="consoleCmdForm" autocomplete="off">
+                        <input
+                            type="text"
+                            id="consoleCmdInput"
+                            class="input-field console-cmd-input"
+                            placeholder="Type a server command or !installmod <url> ..."
+                        >
+                        <button type="submit" class="btn btn-primary" id="sendCmdBtn">
+                            <span data-i18n="sendBtn">إرسال</span>
+                        </button>
+                    </form>
+
+                    <div class="quick-chips">
+                        <button type="button" class="chip-btn" data-cmd="list">list</button>
+                        <button type="button" class="chip-btn" data-cmd="save-all">save-all</button>
+                        <button type="button" class="chip-btn" data-cmd="time set day">time set day</button>
+                        <button type="button" class="chip-btn" data-cmd="weather clear">weather clear</button>
+                        <button type="button" class="chip-btn" data-cmd="!sync">!sync</button>
+                        <button type="button" class="chip-btn" data-prefill="!installmod ">!installmod &lt;url&gt;</button>
+                    </div>
+                </div>
+
+                <!-- Diffed Online Players Grid -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="onlinePlayersTitle">اللاعبون المتصلون</span>
+                        <span class="mini-badge online" id="playersCountBadge">0 / 20</span>
+                    </div>
+                    <div class="players-grid" id="playersGrid"></div>
+                    <div class="empty-state" id="playersEmptyState" data-i18n="noPlayersOnline">لا يوجد لاعبون متصلون حالياً</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MODS MANAGER -->
+        <section class="tab-panel" id="panel-mods" role="tabpanel">
+            <div class="mods-top-grid">
+                <!-- Drag & Drop Upload -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="uploadModTitle">رفع ملف مود (.jar)</span>
+                        <span class="metric-sub">Max 100 MB</span>
+                    </div>
+                    <div class="dropzone" id="modDropzone" tabindex="0" role="button">
+                        <p style="font-weight:600; margin-bottom:4px;" data-i18n="dropModPrompt">اسحب ملف .jar هنا أو اضغط للاختيار</p>
+                        <p class="metric-sub" id="modUploadStatus" data-i18n="dropModSub">يتم التحقق تلقائياً من ترويسة الأرشيف (PK Header)</p>
+                        <input type="file" id="modFileInput" accept=".jar" style="display:none;">
+                    </div>
+                </div>
+
+                <!-- Direct URL Installer -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title" data-i18n="urlModTitle">تثبيت مود عبر رابط مباشر</span>
+                        <span class="mini-badge">SSRF Guarded</span>
+                    </div>
+                    <p class="metric-sub" style="margin-bottom:12px;" data-i18n="urlModDesc">يدعم روابط التحميل المباشرة مثل Modrinth CDN أو GitHub Releases.</p>
+                    <form id="modUrlForm" style="display:flex; gap:8px;">
+                        <input
+                            type="url"
+                            id="modUrlInput"
+                            class="input-field"
+                            style="flex:1; direction:ltr; text-align:left;"
+                            placeholder="https://cdn.modrinth.com/data/.../mod.jar"
+                            required
+                        >
+                        <button type="submit" class="btn btn-primary" id="modUrlSubmitBtn">
+                            <span data-i18n="installBtn">تثبيت</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-toolbar">
+                    <span class="card-title" data-i18n="installedModsTitle">المودات المثبتة في السيرفر (mods/)</span>
+                    <button type="button" class="btn btn-sm" id="refreshModsBtn">
+                        <span data-i18n="refreshBtn">تحديث</span>
+                    </button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colFileName">اسم الملف</th>
+                                <th data-i18n="colSize">الحجم</th>
+                                <th data-i18n="colActions">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modsTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="modsEmptyState" data-i18n="noModsInstalled">لا توجد مودات مثبتة حالياً</div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SERVER PROPERTIES -->
+        <section class="tab-panel" id="panel-config" role="tabpanel">
+            <div class="card">
+                <div class="section-toolbar">
+                    <div>
+                        <div class="card-title" data-i18n="serverPropsTitle">محرر إعدادات server.properties</div>
+                        <div class="metric-sub" data-i18n="serverPropsSub">تُحفظ التعديلات ذرياً وتُزامن مع الرام فوراً (أعد تشغيل السيرفر لتطبيق تغييرات العالم/الشبكة).</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn" id="reloadConfigBtn">
+                            <span data-i18n="refreshBtn">تحديث</span>
+                        </button>
+                        <button type="button" class="btn btn-primary" id="saveConfigBtn">
+                            <span data-i18n="saveChangesBtn">حفظ الإعدادات</span>
+                        </button>
+                    </div>
+                </div>
+                <form id="serverPropsForm">
+                    <div class="props-grid" id="propsGrid"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: FILE MANAGER & INLINE TEXT EDITOR -->
+        <section class="tab-panel" id="panel-files" role="tabpanel">
+            <div class="files-split">
+                <!-- File Browser List -->
+                <div class="card">
+                    <div class="section-toolbar">
+                        <span class="card-title" data-i18n="filesBrowserTitle">ملفات الإعدادات والسيرفر</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-sm btn-info" id="newFileBtn">
+                                <span data-i18n="newFileBtn">+ ملف جديد</span>
+                            </button>
+                            <button type="button" class="btn btn-sm" id="refreshFilesBtn">
+                                <span data-i18n="refreshBtn">تحديث</span>
+                            </button>
+                        </div>
+                    </div>
+                    <input
+                        type="search"
+                        id="fileFilterInput"
+                        class="input-field"
+                        style="width:100%; margin-bottom:10px;"
+                        placeholder="Filter e.g. config/worldedit/ ..."
+                    >
+                    <div class="file-list-box" id="filesListBox"></div>
+                </div>
+
+                <!-- Inline Text Editor -->
+                <div class="card">
+                    <div class="section-toolbar">
+                        <div>
+                            <span class="card-title" data-i18n="inlineEditorTitle">المحرر النصي المباشر (UTF-8 / 512KB)</span>
+                            <div class="metric-sub mono-cell" id="activeEditorPath" style="display:block; margin-top:2px;">—</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-sm btn-danger" id="deleteActiveFileBtn" disabled>
+                                <span data-i18n="deleteBtn">حذف</span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-primary" id="saveActiveFileBtn" disabled>
+                                <span data-i18n="saveFileBtn">حفظ الملف</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea
+                        id="inlineCodeEditor"
+                        class="code-editor"
+                        spellcheck="false"
+                        disabled
+                        placeholder="Select an editable file from the list or create a new file..."
+                    ></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: BACKUPS -->
+        <section class="tab-panel" id="panel-backups" role="tabpanel">
+            <div class="card">
+                <div class="section-toolbar">
+                    <div>
+                        <div class="card-title" data-i18n="backupsTitle">النسخ الاحتياطية للعالم (World Backups)</div>
+                        <div class="metric-sub" data-i18n="backupsSub">نسخ حي متزامن (save-off / save-all flush) مع الاحتفاظ التلقائي بآخر 3 نسخ مضغوطة.</div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <span class="mini-badge starting" id="backupRunningBadge" style="display:none;" data-i18n="backupInProgress">جاري إنشاء نسخة احتياطية...</span>
+                        <button type="button" class="btn btn-sm" id="refreshBackupsBtn">
+                            <span data-i18n="refreshBtn">تحديث</span>
+                        </button>
+                        <button type="button" class="btn btn-primary" id="createBackupBtn">
+                            <span data-i18n="btnCreateBackup">نسخة احتياطية الآن</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colFileName">اسم الأرشيف</th>
+                                <th data-i18n="colSize">الحجم</th>
+                                <th data-i18n="colDate">التاريخ</th>
+                                <th data-i18n="colActions">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backupsTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="backupsEmptyState" data-i18n="noBackupsYet">لا توجد نسخ احتياطية محفوظة حتى الآن</div>
+            </div>
+        </section>
+
+        <!-- TAB 6: CRASH REPORTS -->
+        <section class="tab-panel" id="panel-crash" role="tabpanel">
+            <div class="files-split">
+                <div class="card">
+                    <div class="section-toolbar">
+                        <span class="card-title" data-i18n="crashListTitle">تقارير الأعطال (crash-reports/)</span>
+                        <button type="button" class="btn btn-sm" id="refreshCrashBtn">
+                            <span data-i18n="refreshBtn">تحديث</span>
+                        </button>
+                    </div>
+                    <div class="file-list-box" id="crashListBox"></div>
+                </div>
+
+                <div class="card">
+                    <div class="section-toolbar">
+                        <div>
+                            <span class="card-title" data-i18n="crashViewerTitle">عارض تقرير العطل</span>
+                            <div class="metric-sub mono-cell" id="activeCrashName" style="display:block; margin-top:2px;">—</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-info" id="copyCrashBtn" disabled>
+                            <span data-i18n="copyBtn">نسخ</span>
+                        </button>
+                    </div>
+                    <pre class="crash-viewer" id="crashContentPre"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: DYNMAP LIVE MAP -->
+        <section class="tab-panel" id="panel-map" role="tabpanel">
+            <div class="card">
+                <div class="section-toolbar">
+                    <div>
+                        <span class="card-title" data-i18n="liveMapTitle">خريطة السيرفر الحية (Dynmap Proxy :8123)</span>
+                        <div class="metric-sub" data-i18n="liveMapSub">يتم تحميل الخريطة عند فتح هذا التبويب فقط لتوفير الموارد، وهي محمية بتسجيل الدخول.</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-sm" id="reloadMapBtn">
+                            <span data-i18n="reloadMapBtn">إعادة تحميل الخريطة</span>
+                        </button>
+                        <a href="/map/" target="_blank" rel="noopener" class="btn btn-sm btn-info">
+                            <span data-i18n="openNewTabBtn">فتح في نافذة مستقلة</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="map-frame-wrap">
+                    <iframe id="dynmapIframe" class="map-iframe" data-src="/map/" title="Dynmap Live Map"></iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_LANG_KEY = "mc_panel_lang";
+            var MAX_CONSOLE_DOM_LINES = 2000;
+            var SPARKLINE_POINTS = 40;
+
+            var I18N = {
+                ar: {
+                    pageTitle: "لوحة تحكم ماينكرافت | Minecraft Fabric Panel v15",
+                    toggleLabel: "English",
+                    appTitle: "لوحة تحكم سيرفر ماينكرافت",
+                    appSubtitle: "محرك خفيف ومحصّن مع مزامنة ذرية للتخزين الدائم",
+                    logoutBtn: "خروج",
+                    statusOnline: "متصل ويعمل",
+                    statusStarting: "جاري الإقلاع...",
+                    statusOffline: "متوقف",
+                    defaultPassWarn: "تنبيه أمني: تعمل اللوحة بكلمة المرور الافتراضية. يرجى ضبط PANEL_PASS في Secrets الخاصة بالسبيس.",
+                    javaMissingWarn: "تحذير: لم يتم العثور على حزمة Java في النظام (java binary missing). لن يعمل سيرفر ماينكرافت حتى يتم تثبيت OpenJDK 21.",
+                    tabConsole: "الكونسول والنظرة العامة",
+                    tabMods: "مدير المودات",
+                    tabConfig: "إعدادات السيرفر",
+                    tabFiles: "مدير الملفات والمحرر",
+                    tabBackups: "النسخ الاحتياطية",
+                    tabCrash: "تقارير الأعطال",
+                    tabMap: "الخريطة الحية (Dynmap)",
+                    btnStart: "تشغيل",
+                    btnRestart: "إعادة تشغيل",
+                    btnStop: "إيقاف آمن",
+                    btnKill: "إيقاف إجباري",
+                    btnCreateBackup: "نسخة احتياطية الآن",
+                    btnSyncStorage: "مزامنة التخزين (!sync)",
+                    cpuUsage: "استهلاك المعالج (CPU)",
+                    ramUsage: "ذاكرة الحاوية (RAM)",
+                    liveHistory: "سجل القراءات المباشر (كل ثانيتين)",
+                    tunnelTitle: "عنوان الاتصال (Playit.gg)",
+                    tunnelHint: "انسخ العنوان للدخول إلى السيرفر من ماينكرافت",
+                    copyBtn: "نسخ",
+                    copiedMsg: "تم النسخ إلى الحافظة",
+                    liveConsoleTitle: "سجل الكونسول المباشر",
+                    searchLogsPlaceholder: "بحث في السجل...",
+                    cmdPlaceholder: "اكتب أمر ماينكرافت أو !installmod <url> ...",
+                    autoScroll: "تمرير تلقائي",
+                    clearConsole: "مسح السجل",
+                    sendBtn: "إرسال",
+                    onlinePlayersTitle: "اللاعبون المتصلون",
+                    noPlayersOnline: "لا يوجد لاعبون متصلون حالياً",
+                    uploadModTitle: "رفع ملف مود (.jar)",
+                    dropModPrompt: "اسحب ملف .jar هنا أو اضغط للاختيار",
+                    dropModSub: "يتم التحقق تلقائياً من ترويسة الأرشيف (PK Header)",
+                    uploadingMod: "جاري رفع المود والتحقق منه...",
+                    urlModTitle: "تثبيت مود عبر رابط مباشر",
+                    urlModDesc: "يدعم روابط التحميل المباشرة مثل Modrinth CDN أو GitHub Releases.",
+                    installBtn: "تثبيت",
+                    installedModsTitle: "المودات المثبتة في السيرفر (mods/)",
+                    refreshBtn: "تحديث",
+                    colFileName: "اسم الملف",
+                    colSize: "الحجم",
+                    colDate: "التاريخ",
+                    colActions: "إجراءات",
+                    deleteBtn: "حذف",
+                    downloadBtn: "تنزيل",
+                    noModsInstalled: "لا توجد مودات مثبتة حالياً",
+                    serverPropsTitle: "محرر إعدادات server.properties",
+                    serverPropsSub: "تُحفظ التعديلات ذرياً وتُزامن مع الرام فوراً (أعد تشغيل السيرفر لتطبيق تغييرات العالم/الشبكة).",
+                    saveChangesBtn: "حفظ الإعدادات",
+                    filesBrowserTitle: "ملفات الإعدادات والسيرفر",
+                    newFileBtn: "+ ملف جديد",
+                    inlineEditorTitle: "المحرر النصي المباشر (UTF-8 / 512KB)",
+                    saveFileBtn: "حفظ الملف",
+                    editorPlaceholder: "اختر ملفاً نصياً قابلاً للتعديل من القائمة أو أنشئ ملفاً جديداً...",
+                    fileFilterPlaceholder: "تصفية المسارات مثل config/ ...",
+                    backupsTitle: "النسخ الاحتياطية للعالم (World Backups)",
+                    backupsSub: "نسخ حي متزامن (save-off / save-all flush) مع الاحتفاظ التلقائي بآخر 3 نسخ مضغوطة.",
+                    backupInProgress: "جاري إنشاء نسخة احتياطية...",
+                    noBackupsYet: "لا توجد نسخ احتياطية محفوظة حتى الآن",
+                    crashListTitle: "تقارير الأعطال (crash-reports/)",
+                    crashViewerTitle: "عارض تقرير العطل",
+                    noCrashReports: "لا توجد تقارير أعطال مسجلة — السيرفر سليم!",
+                    liveMapTitle: "خريطة السيرفر الحية (Dynmap Proxy :8123)",
+                    liveMapSub: "يتم تحميل الخريطة عند فتح هذا التبويب فقط لتوفير الموارد، وهي محمية بتسجيل الدخول.",
+                    reloadMapBtn: "إعادة تحميل الخريطة",
+                    openNewTabBtn: "فتح في نافذة مستقلة",
+                    confirmKill: "هل أنت متأكد من الإيقاف الإجباري؟ قد يفقد السيرفر آخر الثواني غير المحفوظة.",
+                    confirmDelete: "هل أنت متأكد من حذف هذا العنصر نهائياً؟",
+                    promptNewFile: "أدخل مسار الملف النصي الجديد داخل بيانات السيرفر (مثال: config/my_mod.json):",
+                    savedSuccess: "تم الحفظ بنجاح",
+                    actionSent: "تم تنفيذ الإجراء بنجاح",
+                    binaryReadOnly: "هذا الملف غير نصي أو يتجاوز حد 512KB للمحرر المباشر"
+                },
+                en: {
+                    pageTitle: "Minecraft Control Panel | Fabric Panel v15",
+                    toggleLabel: "العربية",
+                    appTitle: "Minecraft Server Control Panel",
+                    appSubtitle: "Hardened ultra-light engine with guarded persistent diff-sync",
+                    logoutBtn: "Logout",
+                    statusOnline: "Online",
+                    statusStarting: "Starting...",
+                    statusOffline: "Offline",
+                    defaultPassWarn: "Security Notice: Default legacy password is active. Please set PANEL_PASS in your Space Secrets.",
+                    javaMissingWarn: "Warning: 'java' binary was not found in PATH. Install OpenJDK 21 to launch Minecraft.",
+                    tabConsole: "Console & Overview",
+                    tabMods: "Mods Manager",
+                    tabConfig: "Server Properties",
+                    tabFiles: "File Manager & Editor",
+                    tabBackups: "Backups",
+                    tabCrash: "Crash Reports",
+                    tabMap: "Live Map (Dynmap)",
+                    btnStart: "Start",
+                    btnRestart: "Restart",
+                    btnStop: "Stop",
+                    btnKill: "Force Kill",
+                    btnCreateBackup: "Create Backup",
+                    btnSyncStorage: "Sync Storage (!sync)",
+                    cpuUsage: "CPU Usage",
+                    ramUsage: "Container RAM",
+                    liveHistory: "Live 2s sampling history",
+                    tunnelTitle: "Playit.gg Tunnel Address",
+                    tunnelHint: "Copy address to join from your Minecraft client",
+                    copyBtn: "Copy",
+                    copiedMsg: "Copied to clipboard",
+                    liveConsoleTitle: "Live Server Console",
+                    searchLogsPlaceholder: "Filter console logs...",
+                    cmdPlaceholder: "Type a server command or !installmod <url> ...",
+                    autoScroll: "Auto-scroll",
+                    clearConsole: "Clear",
+                    sendBtn: "Send",
+                    onlinePlayersTitle: "Online Players",
+                    noPlayersOnline: "No players currently online",
+                    uploadModTitle: "Upload Mod (.jar)",
+                    dropModPrompt: "Drag & drop a .jar file here or click to browse",
+                    dropModSub: "Automatically verifies PK zip archive magic header",
+                    uploadingMod: "Uploading & verifying mod JAR...",
+                    urlModTitle: "Install Mod from Direct URL",
+                    urlModDesc: "Supports direct HTTPS links from Modrinth CDN or GitHub Releases.",
+                    installBtn: "Install",
+                    installedModsTitle: "Installed Server Mods (mods/)",
+                    refreshBtn: "Refresh",
+                    colFileName: "Filename",
+                    colSize: "Size",
+                    colDate: "Created",
+                    colActions: "Actions",
+                    deleteBtn: "Delete",
+                    downloadBtn: "Download",
+                    noModsInstalled: "No mods installed yet",
+                    serverPropsTitle: "server.properties Configuration",
+                    serverPropsSub: "Saved atomically and synced to RAM immediately (restart server to apply world/network changes).",
+                    saveChangesBtn: "Save Properties",
+                    filesBrowserTitle: "Server & Config Files",
+                    newFileBtn: "+ New File",
+                    inlineEditorTitle: "Inline Text Editor (UTF-8 / 512KB)",
+                    saveFileBtn: "Save File",
+                    editorPlaceholder: "Select an editable text file from the list or create a new file...",
+                    fileFilterPlaceholder: "Filter paths e.g. config/ ...",
+                    backupsTitle: "Coordinated World Backups",
+                    backupsSub: "Live flush snapshot (save-off / save-all flush) keeping the latest 3 archives automatically.",
+                    backupInProgress: "Backup in progress...",
+                    noBackupsYet: "No world backups created yet",
+                    crashListTitle: "Crash Reports (crash-reports/)",
+                    crashViewerTitle: "Crash Report Viewer",
+                    noCrashReports: "No crash reports found — server is healthy!",
+                    liveMapTitle: "Dynmap Live Map (Authenticated Proxy :8123)",
+                    liveMapSub: "Lazy-loaded only when opened to save bandwidth and protected behind panel login.",
+                    reloadMapBtn: "Reload Map",
+                    openNewTabBtn: "Open in New Tab",
+                    confirmKill: "Force-kill the Minecraft Java process? Unsaved recent chunks may be lost.",
+                    confirmDelete: "Are you sure you want to permanently delete this item?",
+                    promptNewFile: "Enter relative path for the new text file (e.g. config/my_mod.json):",
+                    savedSuccess: "Saved successfully",
+                    actionSent: "Action executed",
+                    binaryReadOnly: "This file is binary or exceeds the 512KB inline editor cap"
+                }
+            };
+
+            // State
+            var currentLang = "ar";
+            var csrfToken = (document.getElementById("csrfMeta").getAttribute("content") || "").trim();
+            var lastLogId = 0;
+            var pollTimer = null;
+            var pollInFlight = false;
+
+            var cpuHistory = [];
+            var ramHistory = [];
+            for (var idx = 0; idx < SPARKLINE_POINTS; idx++) {
+                cpuHistory.push(0);
+                ramHistory.push(0);
+            }
+
+            var cmdHistory = [];
+            var cmdHistoryPos = -1;
+
+            var renderedPlayersMap = Object.create(null);
+            var configSchema = [];
+            var configValues = {};
+            var allFilesCache = [];
+            var activeFilePath = "";
+            var dynmapLoaded = false;
+
+            // Cached DOM Elements
+            var htmlRoot = document.getElementById("htmlRoot");
+            var pageTitle = document.getElementById("pageTitle");
+            var langToggleBtn = document.getElementById("langToggleBtn");
+            var langToggleLabel = document.getElementById("langToggleLabel");
+            var serverStatusPill = document.getElementById("serverStatusPill");
+            var serverStatusText = document.getElementById("serverStatusText");
+            var javaMissingBanner = document.getElementById("javaMissingBanner");
+
+            var cpuMetricVal = document.getElementById("cpuMetricVal");
+            var ramMetricVal = document.getElementById("ramMetricVal");
+            var ramDetailText = document.getElementById("ramDetailText");
+            var cpuSparkLine = document.getElementById("cpuSparkLine");
+            var cpuSparkFill = document.getElementById("cpuSparkFill");
+            var ramSparkLine = document.getElementById("ramSparkLine");
+            var ramSparkFill = document.getElementById("ramSparkFill");
+
+            var playitBadge = document.getElementById("playitBadge");
+            var playitIpText = document.getElementById("playitIpText");
+            var copyIpBtn = document.getElementById("copyIpBtn");
+
+            var consoleOutput = document.getElementById("consoleOutput");
+            var consoleSearchInput = document.getElementById("consoleSearchInput");
+            var autoScrollCheck = document.getElementById("autoScrollCheck");
+            var clearConsoleBtn = document.getElementById("clearConsoleBtn");
+            var consoleCmdForm = document.getElementById("consoleCmdForm");
+            var consoleCmdInput = document.getElementById("consoleCmdInput");
+
+            var playersCountBadge = document.getElementById("playersCountBadge");
+            var playersGrid = document.getElementById("playersGrid");
+            var playersEmptyState = document.getElementById("playersEmptyState");
+
+            var modsTabCount = document.getElementById("modsTabCount");
+            var backupsTabCount = document.getElementById("backupsTabCount");
+            var toastContainer = document.getElementById("toastContainer");
+
+            var currentServerState = "offline";
+
+            function t(key) {
+                var dict = I18N[currentLang] || I18N.ar;
+                return dict[key] || key;
+            }
+
+            function getSavedLang() {
+                try {
+                    var saved = localStorage.getItem(STORAGE_LANG_KEY);
+                    if (saved === "en" || saved === "ar") {
+                        return saved;
+                    }
+                } catch (e) {}
+                return "ar";
+            }
+
+            function saveLang(lang) {
+                try {
+                    localStorage.setItem(STORAGE_LANG_KEY, lang);
+                } catch (e) {}
+            }
+
+            function showToast(message, kind) {
+                var el = document.createElement("div");
+                el.className = "toast " + (kind === "error" ? "error" : "success");
+                el.textContent = message;
+                toastContainer.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) {
+                        el.parentNode.removeChild(el);
+                    }
+                }, 3400);
+            }
+
+            // Iframe-safe clipboard copy (supports Hugging Face Spaces embedded iframes)
+            function copyTextSafe(text) {
+                if (!text) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        showToast(t("copiedMsg"), "success");
+                    }).catch(function () {
+                        fallbackExecCopy(text);
+                    });
+                } else {
+                    fallbackExecCopy(text);
+                }
+            }
+
+            function fallbackExecCopy(text) {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "-9999px";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    showToast(t("copiedMsg"), "success");
+                } catch (err) {
+                    showToast(text, "info");
+                }
+                document.body.removeChild(ta);
+            }
+
+            // CSRF-aware API fetch wrapper
+            function apiFetch(url, options) {
+                var opts = options ? Object.assign({}, options) : {};
+                var method = (opts.method || "GET").toUpperCase();
+                var headers = Object.assign({}, opts.headers || {});
+
+                if (method !== "GET" && method !== "HEAD") {
+                    if (csrfToken) {
+                        headers["X-CSRF-Token"] = csrfToken;
+                    }
+                    if (opts.json !== undefined) {
+                        headers["Content-Type"] = "application/json";
+                        opts.body = JSON.stringify(opts.json);
+                        delete opts.json;
+                    }
+                }
+
+                opts.method = method;
+                opts.headers = headers;
+                opts.credentials = "same-origin";
+
+                return fetch(url, opts).then(function (resp) {
+                    if (resp.status === 401) {
+                        window.location.href = "/login";
+                        throw new Error("Unauthorized");
+                    }
+                    return resp.json().catch(function () {
+                        return { ok: resp.ok, error: "Invalid server response" };
+                    }).then(function (data) {
+                        if (!resp.ok) {
+                            var errMsg = (data && data.error) ? data.error : ("HTTP " + resp.status);
+                            throw new Error(errMsg);
+                        }
+                        return data;
+                    });
+                });
+            }
+
+            // Apply Bilingual Language (EN LTR / AR RTL)
+            function applyLanguage(lang) {
+                currentLang = (lang === "en") ? "en" : "ar";
+                htmlRoot.setAttribute("lang", currentLang);
+                htmlRoot.setAttribute("dir", currentLang === "ar" ? "rtl" : "ltr");
+                pageTitle.textContent = t("pageTitle");
+                langToggleLabel.textContent = t("toggleLabel");
+
+                consoleSearchInput.setAttribute("placeholder", t("searchLogsPlaceholder"));
+                consoleCmdInput.setAttribute("placeholder", t("cmdPlaceholder"));
+                document.getElementById("inlineCodeEditor").setAttribute("placeholder", t("editorPlaceholder"));
+                document.getElementById("fileFilterInput").setAttribute("placeholder", t("fileFilterPlaceholder"));
+
+                var nodes = document.querySelectorAll("[data-i18n]");
+                for (var i = 0; i < nodes.length; i++) {
+                    var key = nodes[i].getAttribute("data-i18n");
+                    nodes[i].textContent = t(key);
+                }
+
+                updateServerStatusBadge(currentServerState);
+                refreshPropLabelsLanguage();
+            }
+
+            langToggleBtn.addEventListener("click", function () {
+                var next = currentLang === "ar" ? "en" : "ar";
+                saveLang(next);
+                applyLanguage(next);
+            });
+
+            // Tab Switching + Lazy-loading
+            var tabButtons = document.querySelectorAll(".tab-btn");
+            var tabPanels = document.querySelectorAll(".tab-panel");
+
+            function switchTab(tabName) {
+                for (var i = 0; i < tabButtons.length; i++) {
+                    var isMatch = tabButtons[i].getAttribute("data-tab") === tabName;
+                    tabButtons[i].classList.toggle("active", isMatch);
+                    tabButtons[i].setAttribute("aria-selected", isMatch ? "true" : "false");
+                }
+                for (var j = 0; j < tabPanels.length; j++) {
+                    var panelMatch = tabPanels[j].id === ("panel-" + tabName);
+                    tabPanels[j].classList.toggle("active", panelMatch);
+                }
+
+                if (tabName === "mods") {
+                    loadMods();
+                } else if (tabName === "config") {
+                    loadServerProperties();
+                } else if (tabName === "files") {
+                    loadFilesList();
+                } else if (tabName === "backups") {
+                    loadBackups();
+                } else if (tabName === "crash") {
+                    loadCrashReports();
+                } else if (tabName === "map") {
+                    ensureDynmapLoaded(false);
+                }
+            }
+
+            for (var tb = 0; tb < tabButtons.length; tb++) {
+                tabButtons[tb].addEventListener("click", function () {
+                    switchTab(this.getAttribute("data-tab"));
+                });
+            }
+
+            // Inline SVG Sparkline Renderer
+            function renderSparkline(historyArr, lineEl, fillEl) {
+                var w = 200;
+                var h = 46;
+                var padTop = 4;
+                var padBottom = 3;
+                var usableH = h - padTop - padBottom;
+                var count = historyArr.length;
+                if (count < 2) return;
+
+                var pts = [];
+                for (var i = 0; i < count; i++) {
+                    var val = Math.max(0, Math.min(100, Number(historyArr[i]) || 0));
+                    var x = ((i / (count - 1)) * w).toFixed(1);
+                    var y = (padTop + usableH - (val / 100) * usableH).toFixed(1);
+                    pts.push(x + "," + y);
+                }
+                var linePoints = pts.join(" ");
+                lineEl.setAttribute("points", linePoints);
+                fillEl.setAttribute("points", "0," + h + " " + linePoints + " " + w + "," + h);
+            }
+
+            function updateServerStatusBadge(state) {
+                currentServerState = state || "offline";
+                serverStatusPill.classList.remove("online", "starting", "offline");
+                if (currentServerState === "online") {
+                    serverStatusPill.classList.add("online");
+                    serverStatusText.textContent = t("statusOnline");
+                } else if (currentServerState === "starting") {
+                    serverStatusPill.classList.add("starting");
+                    serverStatusText.textContent = t("statusStarting");
+                } else {
+                    serverStatusPill.classList.add("offline");
+                    serverStatusText.textContent = t("statusOffline");
+                }
+
+                var isRunningOrStarting = (currentServerState === "online" || currentServerState === "starting");
+                document.getElementById("btnStart").disabled = isRunningOrStarting;
+                document.getElementById("btnStop").disabled = !isRunningOrStarting;
+            }
+
+            // Zero-XSS Console Log Appender (strictly textContent)
+            function matchesLogFilter(rowText, query) {
+                if (!query) return true;
+                return rowText.toLowerCase().indexOf(query) !== -1;
+            }
+
+            function appendConsoleLogs(entries, shouldReset) {
+                if (shouldReset) {
+                    consoleOutput.textContent = "";
+                }
+                if (!Array.isArray(entries) || entries.length === 0) {
+                    return;
+                }
+
+                var query = (consoleSearchInput.value || "").trim().toLowerCase();
+                var frag = document.createDocumentFragment();
+
+                for (var i = 0; i < entries.length; i++) {
+                    var item = entries[i];
+                    if (!item || typeof item !== "object") continue;
+
+                    var row = document.createElement("div");
+                    row.className = "log-row";
+
+                    var tsSpan = document.createElement("span");
+                    tsSpan.className = "log-ts";
+                    tsSpan.textContent = "[" + (item.ts || "--:--:--") + "]";
+
+                    var srcSpan = document.createElement("span");
+                    srcSpan.className = "log-src";
+                    srcSpan.style.color = item.color || "#94a3b8";
+                    srcSpan.textContent = "[" + (item.source || "System") + "]";
+
+                    var msgSpan = document.createElement("span");
+                    msgSpan.className = "log-msg";
+                    msgSpan.textContent = String(item.msg || "");
+
+                    var combined = (tsSpan.textContent + " " + srcSpan.textContent + " " + msgSpan.textContent);
+                    row.setAttribute("data-search", combined.toLowerCase());
+                    if (!matchesLogFilter(combined, query)) {
+                        row.classList.add("hidden-filter");
+                    }
+
+                    row.appendChild(tsSpan);
+                    row.appendChild(srcSpan);
+                    row.appendChild(msgSpan);
+                    frag.appendChild(row);
+                }
+
+                consoleOutput.appendChild(frag);
+
+                while (consoleOutput.childNodes.length > MAX_CONSOLE_DOM_LINES) {
+                    consoleOutput.removeChild(consoleOutput.firstChild);
+                }
+
+                if (autoScrollCheck.checked) {
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                }
+            }
+
+            consoleSearchInput.addEventListener("input", function () {
+                var query = (consoleSearchInput.value || "").trim().toLowerCase();
+                var rows = consoleOutput.children;
+                for (var i = 0; i < rows.length; i++) {
+                    var hay = rows[i].getAttribute("data-search") || "";
+                    if (!query || hay.indexOf(query) !== -1) {
+                        rows[i].classList.remove("hidden-filter");
+                    } else {
+                        rows[i].classList.add("hidden-filter");
+                    }
+                }
+            });
+
+            // Diff-based Online Players Renderer (prevents avatar image reload flicker)
+            function updateOnlinePlayers(playersList, maxPlayers) {
+                var list = Array.isArray(playersList) ? playersList : [];
+                var cap = Number(maxPlayers) || 20;
+                playersCountBadge.textContent = list.length + " / " + cap;
+
+                var incomingSet = Object.create(null);
+                for (var i = 0; i < list.length; i++) {
+                    incomingSet[list[i]] = true;
+                }
+
+                // Remove offline players
+                var existingNames = Object.keys(renderedPlayersMap);
+                for (var r = 0; r < existingNames.length; r++) {
+                    var oldName = existingNames[r];
+                    if (!incomingSet[oldName]) {
+                        var nodeToRemove = renderedPlayersMap[oldName];
+                        if (nodeToRemove && nodeToRemove.parentNode) {
+                            nodeToRemove.parentNode.removeChild(nodeToRemove);
+                        }
+                        delete renderedPlayersMap[oldName];
+                    }
+                }
+
+                // Add newly joined players
+                for (var j = 0; j < list.length; j++) {
+                    var pName = list[j];
+                    if (renderedPlayersMap[pName]) continue;
+
+                    var itemEl = document.createElement("div");
+                    itemEl.className = "player-item";
+
+                    var infoEl = document.createElement("div");
+                    infoEl.className = "player-info";
+
+                    var avatarImg = document.createElement("img");
+                    avatarImg.className = "player-avatar";
+                    avatarImg.alt = pName;
+                    avatarImg.loading = "lazy";
+                    avatarImg.src = "https://mc-heads.net/avatar/" + encodeURIComponent(pName) + "/32";
+                    avatarImg.onerror = function () {
+                        this.onerror = null;
+                        this.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23262632'/%3E%3Crect x='6' y='8' width='6' height='6' fill='%2310b981'/%3E%3Crect x='20' y='8' width='6' height='6' fill='%2310b981'/%3E%3Crect x='10' y='18' width='12' height='6' fill='%2394a3b8'/%3E%3C/svg%3E";
+                    };
+
+                    var nameSpan = document.createElement("span");
+                    nameSpan.className = "player-name";
+                    nameSpan.textContent = pName;
+
+                    infoEl.appendChild(avatarImg);
+                    infoEl.appendChild(nameSpan);
+
+                    var whisperBtn = document.createElement("button");
+                    whisperBtn.type = "button";
+                    whisperBtn.className = "btn btn-sm";
+                    whisperBtn.textContent = "msg";
+                    whisperBtn.setAttribute("data-player", pName);
+                    whisperBtn.addEventListener("click", function () {
+                        var target = this.getAttribute("data-player");
+                        consoleCmdInput.value = "msg " + target + " ";
+                        consoleCmdInput.focus();
+                    });
+
+                    itemEl.appendChild(infoEl);
+                    itemEl.appendChild(whisperBtn);
+                    playersGrid.appendChild(itemEl);
+                    renderedPlayersMap[pName] = itemEl;
+                }
+
+                playersEmptyState.style.display = list.length === 0 ? "block" : "none";
+            }
+
+            // Recursive Visibility-Aware Status Poller
+            function scheduleNextPoll() {
+                if (pollTimer) {
+                    clearTimeout(pollTimer);
+                }
+                var delay = document.hidden ? 6000 : 2000;
+                pollTimer = setTimeout(pollStatus, delay);
+            }
+
+            function pollStatus() {
+                if (pollInFlight) {
+                    scheduleNextPoll();
+                    return;
+                }
+                pollInFlight = true;
+
+                apiFetch("/api/status?since=" + encodeURIComponent(lastLogId))
+                    .then(function (data) {
+                        if (data.csrf_token) {
+                            csrfToken = data.csrf_token;
+                        }
+
+                        updateServerStatusBadge(data.status || (data.running ? "online" : "offline"));
+
+                        var cpu = Number(data.cpu || 0);
+                        var ram = Number(data.ram || 0);
+                        cpuMetricVal.textContent = cpu.toFixed(1) + "%";
+                        ramMetricVal.textContent = ram.toFixed(1) + "%";
+                        ramDetailText.textContent = (data.ram_used_mb || 0) + " / " + (data.ram_total_mb || 0) + " MB";
+
+                        cpuHistory.push(cpu);
+                        if (cpuHistory.length > SPARKLINE_POINTS) cpuHistory.shift();
+                        ramHistory.push(ram);
+                        if (ramHistory.length > SPARKLINE_POINTS) ramHistory.shift();
+
+                        renderSparkline(cpuHistory, cpuSparkLine, cpuSparkFill);
+                        renderSparkline(ramHistory, ramSparkLine, ramSparkFill);
+
+                        var pStatus = data.playit_status || "offline";
+                        playitBadge.className = "mini-badge " + pStatus;
+                        playitBadge.textContent = pStatus;
+                        playitIpText.textContent = data.playit_ip || "Offline";
+
+                        if (data.binaries && data.binaries.java === false) {
+                            javaMissingBanner.style.display = "flex";
+                        } else {
+                            javaMissingBanner.style.display = "none";
+                        }
+
+                        if (data.reset_logs) {
+                            appendConsoleLogs(data.logs || [], true);
+                        } else if (Array.isArray(data.logs) && data.logs.length > 0) {
+                            appendConsoleLogs(data.logs, false);
+                        }
+                        if (typeof data.latest_id === "number") {
+                            lastLogId = data.latest_id;
+                        }
+
+                        updateOnlinePlayers(data.players || [], data.max_players || 20);
+
+                        if (Array.isArray(data.backups)) {
+                            backupsTabCount.textContent = String(data.backups.length);
+                            renderBackupsTable(data.backups);
+                        }
+                        var backupBadge = document.getElementById("backupRunningBadge");
+                        backupBadge.style.display = data.backing_up ? "inline-flex" : "none";
+                    })
+                    .catch(function () {
+                        // Silent retry on transient network hiccup
+                    })
+                    .finally(function () {
+                        pollInFlight = false;
+                        scheduleNextPoll();
+                    });
+            }
+
+            document.addEventListener("visibilitychange", function () {
+                if (!document.hidden) {
+                    if (pollTimer) clearTimeout(pollTimer);
+                    pollStatus();
+                }
+            });
+
+            // Power & Quick Actions
+            var actionButtons = document.querySelectorAll("[data-action]");
+            for (var ab = 0; ab < actionButtons.length; ab++) {
+                actionButtons[ab].addEventListener("click", function () {
+                    var act = this.getAttribute("data-action");
+                    if (act === "kill" && !window.confirm(t("confirmKill"))) {
+                        return;
+                    }
+                    var btn = this;
+                    btn.disabled = true;
+                    apiFetch("/api/action", {
+                        method: "POST",
+                        json: { action: act }
+                    }).then(function () {
+                        showToast(t("actionSent") + " (" + act + ")", "success");
+                        pollStatus();
+                    }).catch(function (err) {
+                        showToast(err.message, "error");
+                    }).finally(function () {
+                        btn.disabled = false;
+                    });
+                });
+            }
+
+            document.getElementById("btnQuickSync").addEventListener("click", function () {
+                sendConsoleCommand("!sync");
+            });
+
+            copyIpBtn.addEventListener("click", function () {
+                copyTextSafe(playitIpText.textContent.trim());
+            });
+
+            clearConsoleBtn.addEventListener("click", function () {
+                apiFetch("/api/action", {
+                    method: "POST",
+                    json: { action: "clear_logs" }
+                }).then(function (res) {
+                    consoleOutput.textContent = "";
+                    if (typeof res.latest_id === "number") {
+                        lastLogId = res.latest_id;
+                    }
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            });
+
+            // Console Command Dispatch & History
+            function sendConsoleCommand(cmdText) {
+                var cleaned = (cmdText || "").trim();
+                if (!cleaned) return;
+                apiFetch("/api/command", {
+                    method: "POST",
+                    json: { cmd: cleaned }
+                }).then(function () {
+                    pollStatus();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            consoleCmdForm.addEventListener("submit", function (ev) {
+                ev.preventDefault();
+                var val = consoleCmdInput.value.trim();
+                if (!val) return;
+                cmdHistory.unshift(val);
+                if (cmdHistory.length > 50) cmdHistory.pop();
+                cmdHistoryPos = -1;
+                consoleCmdInput.value = "";
+                sendConsoleCommand(val);
+            });
+
+            consoleCmdInput.addEventListener("keydown", function (ev) {
+                if (ev.key === "ArrowUp") {
+                    if (cmdHistory.length > 0 && cmdHistoryPos < cmdHistory.length - 1) {
+                        ev.preventDefault();
+                        cmdHistoryPos++;
+                        consoleCmdInput.value = cmdHistory[cmdHistoryPos];
+                    }
+                } else if (ev.key === "ArrowDown") {
+                    if (cmdHistoryPos > 0) {
+                        ev.preventDefault();
+                        cmdHistoryPos--;
+                        consoleCmdInput.value = cmdHistory[cmdHistoryPos];
+                    } else if (cmdHistoryPos === 0) {
+                        ev.preventDefault();
+                        cmdHistoryPos = -1;
+                        consoleCmdInput.value = "";
+                    }
+                }
+            });
+
+            var chipBtns = document.querySelectorAll(".chip-btn");
+            for (var cb = 0; cb < chipBtns.length; cb++) {
+                chipBtns[cb].addEventListener("click", function () {
+                    var directCmd = this.getAttribute("data-cmd");
+                    var prefill = this.getAttribute("data-prefill");
+                    if (directCmd) {
+                        sendConsoleCommand(directCmd);
+                    } else if (prefill) {
+                        consoleCmdInput.value = prefill;
+                        consoleCmdInput.focus();
+                    }
+                });
+            }
+
+            // =========================================================================
+            // TAB 2: MODS MANAGER
+            // =========================================================================
+            var modDropzone = document.getElementById("modDropzone");
+            var modFileInput = document.getElementById("modFileInput");
+            var modUploadStatus = document.getElementById("modUploadStatus");
+            var modsTableBody = document.getElementById("modsTableBody");
+            var modsEmptyState = document.getElementById("modsEmptyState");
+
+            function loadMods() {
+                apiFetch("/api/mods").then(function (list) {
+                    var mods = Array.isArray(list) ? list : [];
+                    modsTabCount.textContent = String(mods.length);
+                    modsTableBody.textContent = "";
+
+                    for (var i = 0; i < mods.length; i++) {
+                        var mod = mods[i];
+                        var tr = document.createElement("tr");
+
+                        var tdName = document.createElement("td");
+                        var spanName = document.createElement("span");
+                        spanName.className = "mono-cell";
+                        spanName.textContent = mod.name;
+                        tdName.appendChild(spanName);
+
+                        var tdSize = document.createElement("td");
+                        tdSize.textContent = (mod.size_mb !== undefined ? mod.size_mb : mod.size) + " MB";
+
+                        var tdAct = document.createElement("td");
+                        var delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger";
+                        delBtn.textContent = t("deleteBtn");
+                        delBtn.setAttribute("data-mod", mod.name);
+                        delBtn.addEventListener("click", function () {
+                            var targetMod = this.getAttribute("data-mod");
+                            if (!window.confirm(t("confirmDelete") + " (" + targetMod + ")")) return;
+                            apiFetch("/api/mods/" + encodeURIComponent(targetMod), {
+                                method: "DELETE"
+                            }).then(function () {
+                                showToast(t("actionSent"), "success");
+                                loadMods();
+                            }).catch(function (err) {
+                                showToast(err.message, "error");
+                            });
+                        });
+                        tdAct.appendChild(delBtn);
+
+                        tr.appendChild(tdName);
+                        tr.appendChild(tdSize);
+                        tr.appendChild(tdAct);
+                        modsTableBody.appendChild(tr);
+                    }
+
+                    modsEmptyState.style.display = mods.length === 0 ? "block" : "none";
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            function uploadModFile(file) {
+                if (!file) return;
+                if (!file.name.toLowerCase().endsWith(".jar")) {
+                    showToast("Only .jar mod files are allowed", "error");
+                    return;
+                }
+                var formData = new FormData();
+                formData.append("file", file);
+                modUploadStatus.textContent = t("uploadingMod") + " (" + file.name + ")";
+
+                apiFetch("/api/mods", {
+                    method: "POST",
+                    body: formData
+                }).then(function (res) {
+                    showToast(t("savedSuccess") + ": " + (res.name || file.name), "success");
+                    modUploadStatus.textContent = t("dropModSub");
+                    modFileInput.value = "";
+                    loadMods();
+                }).catch(function (err) {
+                    modUploadStatus.textContent = t("dropModSub");
+                    showToast(err.message, "error");
+                });
+            }
+
+            modDropzone.addEventListener("click", function () {
+                modFileInput.click();
+            });
+
+            modFileInput.addEventListener("change", function () {
+                if (modFileInput.files && modFileInput.files.length > 0) {
+                    uploadModFile(modFileInput.files[0]);
+                }
+            });
+
+            modDropzone.addEventListener("dragover", function (ev) {
+                ev.preventDefault();
+                modDropzone.classList.add("dragover");
+            });
+
+            modDropzone.addEventListener("dragleave", function () {
+                modDropzone.classList.remove("dragover");
+            });
+
+            modDropzone.addEventListener("drop", function (ev) {
+                ev.preventDefault();
+                modDropzone.classList.remove("dragover");
+                if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length > 0) {
+                    uploadModFile(ev.dataTransfer.files[0]);
+                }
+            });
+
+            document.getElementById("modUrlForm").addEventListener("submit", function (ev) {
+                ev.preventDefault();
+                var urlInput = document.getElementById("modUrlInput");
+                var submitBtn = document.getElementById("modUrlSubmitBtn");
+                var modUrl = urlInput.value.trim();
+                if (!modUrl) return;
+
+                submitBtn.disabled = true;
+                apiFetch("/api/mods", {
+                    method: "POST",
+                    json: { url: modUrl }
+                }).then(function (res) {
+                    showToast(t("savedSuccess") + ": " + (res.name || "mod.jar"), "success");
+                    urlInput.value = "";
+                    loadMods();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                }).finally(function () {
+                    submitBtn.disabled = false;
+                });
+            });
+
+            document.getElementById("refreshModsBtn").addEventListener("click", loadMods);
+
+            // =========================================================================
+            // TAB 3: SERVER PROPERTIES
+            // =========================================================================
+            var propsGrid = document.getElementById("propsGrid");
+
+            function loadServerProperties() {
+                apiFetch("/api/config").then(function (data) {
+                    configSchema = Array.isArray(data.schema) ? data.schema : [];
+                    configValues = (data.values && typeof data.values === "object") ? data.values : {};
+                    renderServerPropertiesForm();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            function renderServerPropertiesForm() {
+                propsGrid.textContent = "";
+                for (var i = 0; i < configSchema.length; i++) {
+                    var item = configSchema[i];
+                    var key = item.key;
+                    var rawVal = (configValues[key] !== undefined) ? String(configValues[key]) : String(item.default || "");
+
+                    var card = document.createElement("div");
+                    card.className = "prop-item";
+
+                    var topRow = document.createElement("div");
+                    topRow.className = "prop-label-row";
+
+                    var labelEl = document.createElement("label");
+                    labelEl.className = "prop-title";
+                    labelEl.setAttribute("data-prop-label-idx", String(i));
+                    labelEl.textContent = item[currentLang] || item.en || key;
+
+                    var keyBadge = document.createElement("span");
+                    keyBadge.className = "prop-key";
+                    keyBadge.textContent = key;
+
+                    topRow.appendChild(labelEl);
+                    topRow.appendChild(keyBadge);
+                    card.appendChild(topRow);
+
+                    if (item.type === "boolean") {
+                        var swRow = document.createElement("div");
+                        swRow.className = "switch-row";
+
+                        var stateSpan = document.createElement("span");
+                        stateSpan.className = "prop-key";
+                        var isTrue = rawVal.toLowerCase() === "true";
+                        stateSpan.textContent = isTrue ? "true" : "false";
+
+                        var swLabel = document.createElement("label");
+                        swLabel.className = "switch";
+
+                        var chk = document.createElement("input");
+                        chk.type = "checkbox";
+                        chk.checked = isTrue;
+                        chk.setAttribute("data-prop-key", key);
+                        chk.setAttribute("data-prop-type", "boolean");
+                        (function (boundSpan) {
+                            chk.addEventListener("change", function () {
+                                boundSpan.textContent = this.checked ? "true" : "false";
+                            });
+                        })(stateSpan);
+
+                        var slider = document.createElement("span");
+                        slider.className = "slider";
+
+                        swLabel.appendChild(chk);
+                        swLabel.appendChild(slider);
+                        swRow.appendChild(stateSpan);
+                        swRow.appendChild(swLabel);
+                        card.appendChild(swRow);
+                    } else if (item.type === "select" && Array.isArray(item.options)) {
+                        var sel = document.createElement("select");
+                        sel.className = "input-field";
+                        sel.setAttribute("data-prop-key", key);
+                        sel.setAttribute("data-prop-type", "select");
+                        for (var op = 0; op < item.options.length; op++) {
+                            var optVal = item.options[op];
+                            var optEl = document.createElement("option");
+                            optEl.value = optVal;
+                            optEl.textContent = optVal;
+                            if (optVal === rawVal) {
+                                optEl.selected = true;
+                            }
+                            sel.appendChild(optEl);
+                        }
+                        card.appendChild(sel);
+                    } else {
+                        var inp = document.createElement("input");
+                        inp.type = item.type === "number" ? "number" : "text";
+                        inp.className = "input-field";
+                        inp.style.direction = "ltr";
+                        inp.value = rawVal;
+                        inp.setAttribute("data-prop-key", key);
+                        inp.setAttribute("data-prop-type", item.type || "text");
+                        card.appendChild(inp);
+                    }
+
+                    propsGrid.appendChild(card);
+                }
+            }
+
+            function refreshPropLabelsLanguage() {
+                var labels = propsGrid.querySelectorAll("[data-prop-label-idx]");
+                for (var i = 0; i < labels.length; i++) {
+                    var idx = Number(labels[i].getAttribute("data-prop-label-idx"));
+                    var schemaItem = configSchema[idx];
+                    if (schemaItem) {
+                        labels[i].textContent = schemaItem[currentLang] || schemaItem.en || schemaItem.key;
+                    }
+                }
+            }
+
+            document.getElementById("reloadConfigBtn").addEventListener("click", loadServerProperties);
+
+            document.getElementById("saveConfigBtn").addEventListener("click", function () {
+                var payload = {};
+                var controls = propsGrid.querySelectorAll("[data-prop-key]");
+                for (var i = 0; i < controls.length; i++) {
+                    var ctrl = controls[i];
+                    var k = ctrl.getAttribute("data-prop-key");
+                    var tp = ctrl.getAttribute("data-prop-type");
+                    if (tp === "boolean") {
+                        payload[k] = ctrl.checked ? "true" : "false";
+                    } else {
+                        payload[k] = ctrl.value;
+                    }
+                }
+                var btn = this;
+                btn.disabled = true;
+                apiFetch("/api/config", {
+                    method: "POST",
+                    json: payload
+                }).then(function () {
+                    showToast(t("savedSuccess"), "success");
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                }).finally(function () {
+                    btn.disabled = false;
+                });
+            });
+
+            // =========================================================================
+            // TAB 4: FILE MANAGER & INLINE TEXT EDITOR
+            // =========================================================================
+            var filesListBox = document.getElementById("filesListBox");
+            var fileFilterInput = document.getElementById("fileFilterInput");
+            var inlineCodeEditor = document.getElementById("inlineCodeEditor");
+            var activeEditorPath = document.getElementById("activeEditorPath");
+            var saveActiveFileBtn = document.getElementById("saveActiveFileBtn");
+            var deleteActiveFileBtn = document.getElementById("deleteActiveFileBtn");
+
+            function loadFilesList() {
+                apiFetch("/api/files").then(function (list) {
+                    allFilesCache = Array.isArray(list) ? list : [];
+                    renderFilesList();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            function renderFilesList() {
+                var filter = (fileFilterInput.value || "").trim().toLowerCase();
+                filesListBox.textContent = "";
+
+                var shown = 0;
+                for (var i = 0; i < allFilesCache.length; i++) {
+                    var f = allFilesCache[i];
+                    if (filter && f.path.toLowerCase().indexOf(filter) === -1) {
+                        continue;
+                    }
+                    shown++;
+
+                    var row = document.createElement("div");
+                    row.className = "file-row" + (f.path === activeFilePath ? " selected" : "");
+                    row.setAttribute("data-path", f.path);
+                    row.setAttribute("data-editable", f.editable ? "1" : "0");
+
+                    var pathSpan = document.createElement("span");
+                    pathSpan.className = "file-path";
+                    pathSpan.textContent = f.path;
+
+                    var metaSpan = document.createElement("span");
+                    metaSpan.className = "file-meta";
+                    metaSpan.textContent = f.size_kb + " KB" + (f.editable ? "" : " • bin");
+
+                    row.appendChild(pathSpan);
+                    row.appendChild(metaSpan);
+
+                    row.addEventListener("click", function () {
+                        var targetPath = this.getAttribute("data-path");
+                        var isEditable = this.getAttribute("data-editable") === "1";
+                        selectFileItem(targetPath, isEditable);
+                    });
+
+                    filesListBox.appendChild(row);
+                }
+
+                if (shown === 0) {
+                    var empty = document.createElement("div");
+                    empty.className = "empty-state";
+                    empty.textContent = "—";
+                    filesListBox.appendChild(empty);
+                }
+            }
+
+            function selectFileItem(relPath, isEditable) {
+                activeFilePath = relPath;
+                activeEditorPath.textContent = relPath;
+                deleteActiveFileBtn.disabled = false;
+                renderFilesList();
+
+                if (!isEditable) {
+                    inlineCodeEditor.value = "";
+                    inlineCodeEditor.disabled = true;
+                    saveActiveFileBtn.disabled = true;
+                    showToast(t("binaryReadOnly"), "error");
+                    return;
+                }
+
+                apiFetch("/api/files/read?path=" + encodeURIComponent(relPath)).then(function (res) {
+                    inlineCodeEditor.value = res.content || "";
+                    inlineCodeEditor.disabled = false;
+                    saveActiveFileBtn.disabled = false;
+                }).catch(function (err) {
+                    inlineCodeEditor.disabled = true;
+                    saveActiveFileBtn.disabled = true;
+                    showToast(err.message, "error");
+                });
+            }
+
+            fileFilterInput.addEventListener("input", renderFilesList);
+            document.getElementById("refreshFilesBtn").addEventListener("click", loadFilesList);
+
+            document.getElementById("newFileBtn").addEventListener("click", function () {
+                var newPath = window.prompt(t("promptNewFile"), "config/custom.json");
+                if (!newPath || !newPath.trim()) return;
+                activeFilePath = newPath.trim();
+                activeEditorPath.textContent = activeFilePath;
+                inlineCodeEditor.value = "";
+                inlineCodeEditor.disabled = false;
+                saveActiveFileBtn.disabled = false;
+                deleteActiveFileBtn.disabled = true;
+                inlineCodeEditor.focus();
+            });
+
+            saveActiveFileBtn.addEventListener("click", function () {
+                if (!activeFilePath) return;
+                saveActiveFileBtn.disabled = true;
+                apiFetch("/api/files/save", {
+                    method: "POST",
+                    json: {
+                        path: activeFilePath,
+                        content: inlineCodeEditor.value
+                    }
+                }).then(function (res) {
+                    activeFilePath = res.path || activeFilePath;
+                    activeEditorPath.textContent = activeFilePath;
+                    deleteActiveFileBtn.disabled = false;
+                    showToast(t("savedSuccess"), "success");
+                    loadFilesList();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                }).finally(function () {
+                    saveActiveFileBtn.disabled = false;
+                });
+            });
+
+            deleteActiveFileBtn.addEventListener("click", function () {
+                if (!activeFilePath) return;
+                if (!window.confirm(t("confirmDelete") + " (" + activeFilePath + ")")) return;
+
+                apiFetch("/api/files/delete", {
+                    method: "POST",
+                    json: { path: activeFilePath }
+                }).then(function () {
+                    showToast(t("actionSent"), "success");
+                    activeFilePath = "";
+                    activeEditorPath.textContent = "—";
+                    inlineCodeEditor.value = "";
+                    inlineCodeEditor.disabled = true;
+                    saveActiveFileBtn.disabled = true;
+                    deleteActiveFileBtn.disabled = true;
+                    loadFilesList();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            });
+
+            // =========================================================================
+            // TAB 5: BACKUPS
+            // =========================================================================
+            var backupsTableBody = document.getElementById("backupsTableBody");
+            var backupsEmptyState = document.getElementById("backupsEmptyState");
+
+            function formatTimestamp(epochSec) {
+                if (!epochSec) return "—";
+                var d = new Date(epochSec * 1000);
+                return d.toLocaleString();
+            }
+
+            function renderBackupsTable(backups) {
+                var list = Array.isArray(backups) ? backups : [];
+                backupsTableBody.textContent = "";
+
+                for (var i = 0; i < list.length; i++) {
+                    var bk = list[i];
+                    var tr = document.createElement("tr");
+
+                    var tdName = document.createElement("td");
+                    var spanName = document.createElement("span");
+                    spanName.className = "mono-cell";
+                    spanName.textContent = bk.name;
+                    tdName.appendChild(spanName);
+
+                    var tdSize = document.createElement("td");
+                    tdSize.textContent = (bk.size_mb !== undefined ? bk.size_mb : bk.size) + " MB";
+
+                    var tdDate = document.createElement("td");
+                    tdDate.textContent = formatTimestamp(bk.mtime);
+
+                    var tdAct = document.createElement("td");
+                    var actWrap = document.createElement("div");
+                    actWrap.style.display = "flex";
+                    actWrap.style.gap = "6px";
+
+                    var dlLink = document.createElement("a");
+                    dlLink.className = "btn btn-sm btn-info";
+                    dlLink.href = "/api/backups/download/" + encodeURIComponent(bk.name);
+                    dlLink.textContent = t("downloadBtn");
+
+                    var delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger";
+                    delBtn.textContent = t("deleteBtn");
+                    delBtn.setAttribute("data-backup", bk.name);
+                    delBtn.addEventListener("click", function () {
+                        var fname = this.getAttribute("data-backup");
+                        if (!window.confirm(t("confirmDelete") + " (" + fname + ")")) return;
+                        apiFetch("/api/backups/delete", {
+                            method: "POST",
+                            json: { filename: fname }
+                        }).then(function () {
+                            showToast(t("actionSent"), "success");
+                            loadBackups();
+                        }).catch(function (err) {
+                            showToast(err.message, "error");
+                        });
+                    });
+
+                    actWrap.appendChild(dlLink);
+                    actWrap.appendChild(delBtn);
+                    tdAct.appendChild(actWrap);
+
+                    tr.appendChild(tdName);
+                    tr.appendChild(tdSize);
+                    tr.appendChild(tdDate);
+                    tr.appendChild(tdAct);
+                    backupsTableBody.appendChild(tr);
+                }
+
+                backupsEmptyState.style.display = list.length === 0 ? "block" : "none";
+            }
+
+            function loadBackups() {
+                apiFetch("/api/backups").then(function (list) {
+                    var arr = Array.isArray(list) ? list : [];
+                    backupsTabCount.textContent = String(arr.length);
+                    renderBackupsTable(arr);
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            document.getElementById("refreshBackupsBtn").addEventListener("click", loadBackups);
+
+            document.getElementById("createBackupBtn").addEventListener("click", function () {
+                var btn = this;
+                btn.disabled = true;
+                apiFetch("/api/backups", { method: "POST" }).then(function () {
+                    showToast(t("actionSent"), "success");
+                    pollStatus();
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                }).finally(function () {
+                    btn.disabled = false;
+                });
+            });
+
+            // =========================================================================
+            // TAB 6: CRASH REPORTS VIEWER
+            // =========================================================================
+            var crashListBox = document.getElementById("crashListBox");
+            var activeCrashName = document.getElementById("activeCrashName");
+            var crashContentPre = document.getElementById("crashContentPre");
+            var copyCrashBtn = document.getElementById("copyCrashBtn");
+
+            function loadCrashReports() {
+                apiFetch("/api/crash").then(function (data) {
+                    var reports = (data && Array.isArray(data.reports)) ? data.reports : [];
+                    crashListBox.textContent = "";
+
+                    if (reports.length === 0) {
+                        var empty = document.createElement("div");
+                        empty.className = "empty-state";
+                        empty.textContent = t("noCrashReports");
+                        crashListBox.appendChild(empty);
+                        return;
+                    }
+
+                    for (var i = 0; i < reports.length; i++) {
+                        var rep = reports[i];
+                        var row = document.createElement("div");
+                        row.className = "file-row";
+                        row.setAttribute("data-crash", rep.name);
+
+                        var nameSpan = document.createElement("span");
+                        nameSpan.className = "file-path";
+                        nameSpan.textContent = rep.name;
+
+                        var metaSpan = document.createElement("span");
+                        metaSpan.className = "file-meta";
+                        metaSpan.textContent = rep.size_kb + " KB";
+
+                        row.appendChild(nameSpan);
+                        row.appendChild(metaSpan);
+
+                        row.addEventListener("click", function () {
+                            var fname = this.getAttribute("data-crash");
+                            openCrashReport(fname);
+                        });
+
+                        crashListBox.appendChild(row);
+                    }
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            function openCrashReport(filename) {
+                apiFetch("/api/crash/" + encodeURIComponent(filename)).then(function (data) {
+                    activeCrashName.textContent = data.name || filename;
+                    crashContentPre.textContent = data.content || "";
+                    copyCrashBtn.disabled = false;
+                }).catch(function (err) {
+                    showToast(err.message, "error");
+                });
+            }
+
+            document.getElementById("refreshCrashBtn").addEventListener("click", loadCrashReports);
+
+            copyCrashBtn.addEventListener("click", function () {
+                copyTextSafe(crashContentPre.textContent);
+            });
+
+            // =========================================================================
+            // TAB 7: LAZY-LOADED DYNMAP LIVE MAP
+            // =========================================================================
+            var dynmapIframe = document.getElementById("dynmapIframe");
+
+            function ensureDynmapLoaded(forceReload) {
+                var targetSrc = dynmapIframe.getAttribute("data-src") || "/map/";
+                if (!dynmapLoaded || forceReload) {
+                    dynmapIframe.src = targetSrc + (forceReload ? ("?t=" + Date.now()) : "");
+                    dynmapLoaded = true;
+                }
+            }
+
+            document.getElementById("reloadMapBtn").addEventListener("click", function () {
+                ensureDynmapLoaded(true);
+            });
+
+            // Initial Boot
+            currentLang = getSavedLang();
+            applyLanguage(currentLang);
+            pollStatus();
+            loadMods();
+        })();
+    </script>
+</body>
+</html>
